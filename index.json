@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "repository": "aurx-ports",
-  "serial": 1,
-  "generated": "2026-12-31T04:06:53Z",
+  "serial": 2,
+  "generated": "2026-12-31T04:44:34Z",
   "packages": [
     {
       "name": "git",
@@ -59,6 +59,29 @@
       "commands": {
         "notas": ".local/share/mksh-utils/notas.sh",
         "extraer": ".local/share/mksh-utils/extraer.sh"
+      }
+    },
+    {
+      "name": "python",
+      "version": "3.14.11-beta",
+      "revision": 1,
+      "type": "native_overlay",
+      "summary": "BETA: Python 3.14 con pip, entornos virtuales y el depurador pdb",
+      "license": "PSF-2.0 AND Apache-2.0 AND MIT AND BSD-2-Clause AND BSD-3-Clause AND bzip2-1.0.6",
+      "homepage": "https://www.python.org",
+      "min_app": 8,
+      "archive": {
+        "path": "packages/python-3.14.11-beta-1.zip",
+        "sha256": "fee098cb0fe7306f6eeb49afe355d82a92735ad236d2db8111826712af9758ec",
+        "size": 13492861,
+        "installed_size": 38126345
+      },
+      "commands": {
+        "pip": ".local/share/python/bin/pip",
+        "pip3": ".local/share/python/bin/pip",
+        "python": ".local/share/python/bin/python3",
+        "python3": ".local/share/python/bin/python3",
+        "python3.14": ".local/share/python/bin/python3"
       }
     }
   ]
