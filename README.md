@@ -8,6 +8,7 @@ Repositorio de paquetes («ports») de `aurx`, el gestor de paquetes de
 | [`mksh-utils`](ports/mksh-utils) | `notas` y `extraer`, dos comandos para la shell local |
 | [`mini.nvim`](ports/mini.nvim) | Más de 40 módulos en Lua para Neovim |
 | [`git`](ports/git) | Git 2.98.0 con HTTPS, sin SSH; necesita Terxminator 1.6.0 |
+| [`python`](ports/python) | **Beta.** Python 3.14 con pip, entornos virtuales y pdb; necesita Terxminator 1.6.0 |
 
 ```sh
 aurx search
@@ -57,6 +58,7 @@ ports/<nombre>/
 
 - `to` es relativo a `~`. Con `/` al final en los dos, se instala la carpeta entera.
 - `min_app` es el `versionCode` mínimo de Terxminator; 7 es la 1.5.0. `homepage` y `commands` son opcionales.
+- Un port sin probar del todo lleva `-alpha` o `-beta` en `version` (`3.14.11-beta`) y lo dice en `summary`.
 - Cualquier cambio exige subir `version`, o `revision` si solo cambia el empaquetado.
 - No hay dependencias ni scripts de instalación, y dos ports no pueden compartir archivos ni comandos.
 

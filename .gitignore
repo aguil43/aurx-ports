@@ -5,6 +5,8 @@ PENDIENTE.md
 # Llaves privadas: nunca en el repositorio
 *.pem
 *.key
+# Certificados públicos que trae pip
+!ports/python/src/lib/python3.14/site-packages/pip/_vendor/certifi/cacert.pem
 
 __pycache__/
 

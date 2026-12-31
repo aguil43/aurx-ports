@@ -1,0 +1,12 @@
+Este paquete contiene programas compilados de:
+
+  Python     PSF-2.0                        licencias/python.txt
+  OpenSSL    Apache-2.0                     licencias/openssl.txt
+  bzip2      bzip2-1.0.6                    licencias/bzip2.txt
+  zstd       BSD-3-Clause                   licencias/zstd.txt
+  liblzma    dominio público                licencias/xz.txt
+  SQLite     dominio público                https://sqlite.org/copyright.html
+  expat, libffi y libmpdec: MIT y BSD-2-Clause, dentro de licencias/python-incluye.txt
+
+pip va en lib/python3.14/ensurepip con sus propias licencias. Lo añadido por aurx-ports (bin/, _terxminator.py y
+readline.py) usa la licencia de este repositorio.

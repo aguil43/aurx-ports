@@ -69,10 +69,10 @@ def para_este_equipo(port, compilado):
 def ejecutar(port, archivos, prueba, shell, toybox):
     """El texto del fallo, o None. [shell] es la orden que ejecuta los scripts, o la de nvim."""
     with tempfile.TemporaryDirectory() as raiz:
-        home, bin_, tmp = (os.path.join(raiz, n) for n in ("home", "bin", "tmp"))
+        home, bin_, tmp = (os.path.join(raiz, n) for n in ("home", "home/.local/bin", "tmp"))
         applets = os.path.join(raiz, "toybox")
         for carpeta in (home, bin_, tmp, applets):
-            os.mkdir(carpeta)
+            os.makedirs(carpeta)
         if toybox:
             enlazar_toybox(toybox, applets)
         for destino, datos in archivos.items():

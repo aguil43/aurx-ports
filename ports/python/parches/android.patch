@@ -1,0 +1,50 @@
+diff -ru a/ssl.py b/ssl.py
+--- a/ssl.py	2026-12-30 22:36:38.033797135 -0600
++++ b/ssl.py	2026-12-30 22:36:38.066797201 -0600
+@@ -546,6 +546,10 @@
+             for storename in self._windows_cert_stores:
+                 self._load_windows_store_certs(storename, purpose)
+         self.set_default_verify_paths()
++        if not os.environ.get("SSL_CERT_FILE") and not os.environ.get("SSL_CERT_DIR"):
++            import _terxminator
++            if certificates := _terxminator.certificates():
++                self.load_verify_locations(cadata=certificates)
+ 
+     if hasattr(_SSLContext, 'minimum_version'):
+         @property
+diff -ru a/subprocess.py b/subprocess.py
+--- a/subprocess.py	2026-12-30 22:36:38.031797131 -0600
++++ b/subprocess.py	2026-12-30 22:36:38.065797199 -0600
+@@ -1857,6 +1857,9 @@
+ 
+             sys.audit("subprocess.Popen", executable, args, cwd, env)
+ 
++            import _terxminator
++            args, executable, env = _terxminator.prepare(args, executable, cwd, env)
++
+             if (_USE_POSIX_SPAWN
+                     and os.path.dirname(executable)
+                     and preexec_fn is None
+diff -ru a/venv/scripts/common/activate b/venv/scripts/common/activate
+--- a/venv/scripts/common/activate	2026-12-30 22:36:38.035797139 -0600
++++ b/venv/scripts/common/activate	2026-12-30 22:36:38.067797203 -0600
+@@ -29,10 +29,18 @@
+     unset VIRTUAL_ENV_PROMPT
+     if [ ! "${1:-}" = "nondestructive" ] ; then
+     # Self destruct!
+-        unset -f deactivate
++        unset -f deactivate pip pip3
+     fi
+ }
+ 
++# Android does not run the scripts in the environment
++pip () {
++    python3 -m pip "$@"
++}
++pip3 () {
++    python3 -m pip "$@"
++}
++
+ # unset irrelevant variables
+ deactivate nondestructive
+ 

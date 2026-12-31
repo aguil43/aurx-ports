@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "name": "python",
+  "version": "3.14.11-beta",
+  "revision": 1,
+  "type": "native_overlay",
+  "summary": "BETA: Python 3.14 con pip, entornos virtuales y el depurador pdb",
+  "license": "PSF-2.0 AND Apache-2.0 AND MIT AND BSD-2-Clause AND BSD-3-Clause AND bzip2-1.0.6",
+  "homepage": "https://www.python.org",
+  "min_app": 8,
+  "files": [
+    { "from": "LICENSE", "to": ".local/share/python/LICENSE" },
+    { "from": "src/", "to": ".local/share/python/" }
+  ],
+  "commands": {
+    "pip": ".local/share/python/bin/pip",
+    "pip3": ".local/share/python/bin/pip",
+    "python": ".local/share/python/bin/python3",
+    "python3": ".local/share/python/bin/python3",
+    "python3.14": ".local/share/python/bin/python3"
+  }
+}
