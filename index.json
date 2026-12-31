@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "repository": "aurx-ports",
+  "serial": 1,
+  "generated": "2026-12-31T04:06:53Z",
+  "packages": [
+    {
+      "name": "git",
+      "version": "2.98.0",
+      "revision": 2,
+      "type": "native_overlay",
+      "summary": "Control de versiones; clone, pull y push por HTTPS, sin SSH",
+      "license": "GPL-2.0-only AND curl AND Zlib AND GPL-2.0-or-later",
+      "homepage": "https://git-scm.com",
+      "min_app": 8,
+      "archive": {
+        "path": "packages/git-2.98.0-2.zip",
+        "sha256": "aec236cc19a0203db4ca157727336d0956dde084042209f89adbef4ccb0aef05",
+        "size": 3631057,
+        "installed_size": 7340322
+      },
+      "commands": {
+        "git": ".local/share/git/bin/git",
+        "git-receive-pack": ".local/share/git/bin/git-receive-pack",
+        "git-upload-pack": ".local/share/git/bin/git-upload-pack"
+      }
+    },
+    {
+      "name": "mini.nvim",
+      "version": "0.19.0",
+      "revision": 1,
+      "type": "home_overlay",
+      "summary": "Más de 40 módulos en Lua para Neovim: buscador, explorador, comentarios, pares, temas…",
+      "license": "MIT",
+      "homepage": "https://github.com/nvim-mini/mini.nvim",
+      "min_app": 7,
+      "archive": {
+        "path": "packages/mini.nvim-0.19.0-1.zip",
+        "sha256": "26f1f2634ad26d7857c39bcce44e5d5f788f4e26084dd224cd5ca61b420351f2",
+        "size": 1142696,
+        "installed_size": 4060306
+      }
+    },
+    {
+      "name": "mksh-utils",
+      "version": "1.0.2",
+      "revision": 1,
+      "type": "home_overlay",
+      "summary": "Notas rápidas y extracción de archivos desde la shell",
+      "license": "MIT",
+      "homepage": "https://github.com/aguil43/aurx-ports",
+      "min_app": 7,
+      "archive": {
+        "path": "packages/mksh-utils-1.0.2-1.zip",
+        "sha256": "d1ce8675cce632dc59249764fb61a7dd4018348681456e701d604866794fc7aa",
+        "size": 2874,
+        "installed_size": 4533
+      },
+      "commands": {
+        "notas": ".local/share/mksh-utils/notas.sh",
+        "extraer": ".local/share/mksh-utils/extraer.sh"
+      }
+    }
+  ]
+}
