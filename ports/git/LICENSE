@@ -1,0 +1,11 @@
+Este paquete contiene programas compilados de:
+
+  git      GPL-2.0-only                      licencias/git.txt
+  curl     licencia curl                     licencias/curl.txt
+  mbedTLS  Apache-2.0 o GPL-2.0-or-later     licencias/mbedtls.txt  (aquí, bajo GPL-2.0-or-later)
+  zlib     licencia zlib                     licencias/zlib.txt
+
+No hay garantía de ningún tipo.
+
+Código fuente: el original de cada uno, el parche aplicado a git y el script que los compila están en
+https://github.com/aguil43/aurx-ports, carpeta ports/git (construir.sh indica las direcciones y sus SHA-256).

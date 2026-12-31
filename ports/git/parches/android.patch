@@ -1,0 +1,143 @@
+--- a/common-init.c
++++ b/common-init.c
+@@ -13,6 +13,10 @@
+ #include "strbuf.h"
+ #include "trace2.h"
+ 
++#ifdef __ANDROID__
++#include <dlfcn.h>
++#endif
++
+ /*
+  * Many parts of Git have subprograms communicate via pipe, expect the
+  * upstream of a pipe to die with SIGPIPE when the downstream of a
+@@ -50,10 +54,29 @@
+ 		the_repository->fetch_if_missing = 0;
+ }
+ 
++#ifdef __ANDROID__
++/*
++ * Since Android 11, closing a descriptor owned by a FILE aborts the program.
++ * The function does not exist before Android 10.
++ */
++static void disable_fdsan(void)
++{
++	void (*set_level)(int) = (void (*)(int))
++		dlsym(RTLD_DEFAULT, "android_fdsan_set_error_level");
++
++	if (set_level)
++		set_level(0); /* ANDROID_FDSAN_ERROR_LEVEL_DISABLED */
++}
++#endif
++
+ void init_git(const char **argv)
+ {
+ 	struct strbuf tmp = STRBUF_INIT;
+ 
++#ifdef __ANDROID__
++	disable_fdsan();
++#endif
++
+ 	trace2_initialize_clock();
+ 
+ 	/*
+--- a/run-command.c
++++ b/run-command.c
+@@ -128,6 +128,52 @@
+ 	close(fd[1]);
+ }
+ 
++#ifdef ELF_LINKER
++/*
++ * Android does not let an app execute files from its data directory, where
++ * Git is installed as a package: execve() fails with EACCES. The system does
++ * let it open a program through the dynamic linker, and a script through the
++ * shell. argv[0] is free for that; argv[1] is the path of the program.
++ * Runs between fork() and exec(): only async-signal-safe calls.
++ */
++static void exec_from_data_dir(const char **argv, char *const *envp)
++{
++	char head[128];
++	ssize_t len;
++	int fd = open(argv[1], O_RDONLY | O_CLOEXEC);
++
++	if (fd >= 0) {
++		len = read(fd, head, sizeof(head) - 1);
++		close(fd);
++		if (len >= 4 && !memcmp(head, "\177ELF", 4)) {
++			argv[0] = ELF_LINKER;
++			execve(argv[0], (char *const *) argv, envp);
++		} else if (len >= 2 && !memcmp(head, "#!", 2)) {
++			/* Only sh: other interpreters are not on Android. */
++			char *end;
++			head[len] = '\0';
++			end = head + strcspn(head, "\r\n");
++			while (end > head && (end[-1] == ' ' || end[-1] == '\t'))
++				end--;
++			*end = '\0';
++			if (end - head > 3 &&
++			    (!strcmp(end - 3, "/sh") || !strcmp(end - 3, " sh")))
++				execve(argv[0], (char *const *) argv, envp);
++		}
++	}
++	errno = EACCES;
++}
++
++/* Packages are installed without the executable bit. */
++static int is_own_program(const char *name)
++{
++	const char *base;
++
++	return skip_prefix(name, git_exec_path(), &base) && *base == '/' &&
++		!strchr(base + 1, '/');
++}
++#endif
++
+ int is_executable(const char *name)
+ {
+ 	struct stat st;
+@@ -167,6 +213,10 @@
+ 	}
+ }
+ #endif
++#ifdef ELF_LINKER
++	if (is_own_program(name))
++		return S_IXUSR;
++#endif
+ 	return st.st_mode & S_IXUSR;
+ }
+ 
+@@ -528,9 +578,11 @@
+ #else
+ 	CHECK_BUG(pthread_sigmask(SIG_SETMASK, &all, &as->old),
+ 		"blocking all signals");
++#ifndef __ANDROID__ /* bionic has no thread cancellation */
+ 	CHECK_BUG(pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &as->cs),
+ 		"disabling cancellation");
+ #endif
++#endif
+ }
+ 
+ static void atfork_parent(struct atfork_state *as)
+@@ -539,8 +591,10 @@
+ 	if (sigprocmask(SIG_SETMASK, &as->old, NULL))
+ 		die_errno("sigprocmask");
+ #else
++#ifndef __ANDROID__
+ 	CHECK_BUG(pthread_setcancelstate(as->cs, NULL),
+ 		"re-enabling cancellation");
++#endif
+ 	CHECK_BUG(pthread_sigmask(SIG_SETMASK, &as->old, NULL),
+ 		"restoring signal mask");
+ #endif
+@@ -870,6 +924,10 @@
+ 		if (errno == ENOEXEC)
+ 			execve(argv.v[0], (char *const *) argv.v,
+ 			       (char *const *) childenv);
++#ifdef ELF_LINKER
++		if (errno == EACCES)
++			exec_from_data_dir(argv.v, (char *const *) childenv);
++#endif
+ 
+ 		if (cmd->silent_exec_failure && errno == ENOENT)
+ 			child_die(CHILD_ERR_SILENT);

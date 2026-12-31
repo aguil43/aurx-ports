@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "name": "mini.nvim",
+  "version": "0.19.0",
+  "revision": 1,
+  "type": "home_overlay",
+  "summary": "Más de 40 módulos en Lua para Neovim: buscador, explorador, comentarios, pares, temas…",
+  "license": "MIT",
+  "homepage": "https://github.com/nvim-mini/mini.nvim",
+  "min_app": 7,
+  "files": [
+    { "from": "LICENSE", "to": ".local/share/nvim/site/pack/mini.nvim/start/mini.nvim/LICENSE" },
+    { "from": "src/colors/", "to": ".local/share/nvim/site/pack/mini.nvim/start/mini.nvim/colors/" },
+    { "from": "src/doc/", "to": ".local/share/nvim/site/pack/mini.nvim/start/mini.nvim/doc/" },
+    { "from": "src/lua/", "to": ".local/share/nvim/site/pack/mini.nvim/start/mini.nvim/lua/" }
+  ]
+}

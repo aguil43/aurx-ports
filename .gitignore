@@ -1,0 +1,12 @@
+# Contexto de trabajo, solo local
+RESUMEN.md
+PENDIENTE.md
+
+# Llaves privadas: nunca en el repositorio
+*.pem
+*.key
+
+__pycache__/
+
+# Lo que generan las herramientas
+/salida/

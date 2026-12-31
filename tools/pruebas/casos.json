@@ -1,0 +1,150 @@
+{
+ "name": {
+  "si": [
+   "a",
+   "0ad",
+   "mksh-utils",
+   "a.b_c+d",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ],
+  "no": [
+   "",
+   "A",
+   "-a",
+   ".a",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "\u00f1",
+   "a b",
+   "a\n",
+   "a/b"
+  ]
+ },
+ "version": {
+  "si": [
+   "1",
+   "1.0.1",
+   "v2",
+   "2024~rc1",
+   "R1_2+x"
+  ],
+  "no": [
+   "",
+   "-1",
+   ".1",
+   "1 0",
+   "1/2",
+   "11111111111111111111111111111111111111111111111111111111111111111",
+   "1\n"
+  ]
+ },
+ "license": {
+  "si": [
+   "MIT",
+   "Apache-2.0",
+   "GPL-2.0+",
+   "MIT OR Apache-2.0",
+   "MIT AND ISC OR Zlib AND 0BSD",
+   "MIT AND (BSD-3-Clause OR Zlib)",
+   "GPL-2.0-only WITH Classpath-exception-2.0",
+   "LicenseRef-propia",
+   "DocumentRef-a.b:LicenseRef-1",
+   "((MIT))"
+  ],
+  "no": [
+   "",
+   " ",
+   "MIT Apache-2.0",
+   "MIT OR",
+   "AND MIT",
+   "(MIT",
+   "MIT)",
+   "()",
+   "MIT WITH",
+   "MIT WITH (a)",
+   "Licencia libre",
+   "MIT/Apache",
+   "MIT++",
+   "MIT\n",
+   "MIT\u00a0OR ISC",
+   "MIT\tOR ISC",
+   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  ]
+ },
+ "summary": {
+  "si": [
+   "Notas r\u00e1pidas",
+   "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  ],
+  "no": [
+   "",
+   " ",
+   "\u00a0",
+   "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "a\nb",
+   "a\u001b[31m",
+   "a\u202eb",
+   "a\u200bb",
+   "a\u2028b",
+   "\u00ad"
+  ]
+ },
+ "homepage": {
+  "si": [
+   "https://example.org",
+   "http://example.org/a?b"
+  ],
+  "no": [
+   "",
+   "ftp://example.org",
+   "example.org",
+   "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ]
+ },
+ "path": {
+  "si": [
+   ".config/x/y",
+   "a b/\u00f1",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "...",
+   "a/..b"
+  ],
+  "no": [
+   "",
+   "/a",
+   "a/",
+   "a//b",
+   "./a",
+   "a/../b",
+   "..",
+   "a\\b",
+   "a\nb",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/\u00e9/a",
+   "a\u202e",
+   ".ssh",
+   ".ssh/config",
+   ".local",
+   ".local/bin",
+   ".local/bin/x",
+   ".local/state",
+   ".local/state/aurx/x"
+  ]
+ },
+ "revision": {
+  "si": [
+   1,
+   2147483647
+  ],
+  "no": [
+   0,
+   -1,
+   2147483648,
+   1.0,
+   "1",
+   true,
+   null
+  ]
+ }
+}

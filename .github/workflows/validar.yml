@@ -1,0 +1,50 @@
+# Comprueba cada cambio, sin secretos y sin poder escribir nada.
+name: Validar
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Reglas de los ports
+        run: python3 tools/validar.py
+
+      - name: ¿Se podría publicar? (versiones subidas, ZIP sin cambios)
+        run: |
+          estado=0
+          tools/ci/publicado.sh "$RUNNER_TEMP/publicado" || estado=$?
+          case $estado in
+          0) origen=(--anterior "$RUNNER_TEMP/publicado") ;;
+          4) origen=(--nuevo) ;;
+          *) exit 1 ;;
+          esac
+          estado=0
+          python3 tools/empaquetar.py --salida "$RUNNER_TEMP/sitio" "${origen[@]}" || estado=$?
+          [ "$estado" -eq 0 ] || [ "$estado" -eq 3 ]
+
+      - name: Shells, toybox y Neovim
+        run: tools/ci/dependencias.sh
+
+      - name: Tests de las herramientas
+        run: python3 -W error tools/pruebas/pruebas.py
+
+      - name: Pruebas de los ports
+        run: python3 tools/probar.py --todo
+
+      - name: ShellCheck
+        run: |
+          shellcheck tools/ci/*.sh
+          find ports -path '*/src/*.sh' -exec shellcheck -s ksh -S warning -e SC1090 {} +

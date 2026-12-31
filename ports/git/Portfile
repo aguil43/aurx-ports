@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "name": "git",
+  "version": "2.98.0",
+  "revision": 2,
+  "type": "native_overlay",
+  "summary": "Control de versiones; clone, pull y push por HTTPS, sin SSH",
+  "license": "GPL-2.0-only AND curl AND Zlib AND GPL-2.0-or-later",
+  "homepage": "https://git-scm.com",
+  "min_app": 8,
+  "files": [
+    { "from": "LICENSE", "to": ".local/share/git/LICENSE" },
+    { "from": "src/", "to": ".local/share/git/" }
+  ],
+  "commands": {
+    "git": ".local/share/git/bin/git",
+    "git-receive-pack": ".local/share/git/bin/git-receive-pack",
+    "git-upload-pack": ".local/share/git/bin/git-upload-pack"
+  }
+}

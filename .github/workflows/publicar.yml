@@ -1,0 +1,124 @@
+# Publica los ports de main: empaqueta, firma tras la aprobación manual, guarda en la rama «publicado» y
+# despliega en GitHub Pages. Cada trabajo tiene solo los permisos que usa, y el que firma no ejecuta ni abre
+# nada de los ports. Lanzado a mano sin cambios, vuelve a desplegar lo publicado.
+name: Publicar
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      primera:
+        description: Primera publicación (serial 1)
+        type: boolean
+        default: false
+
+# De una en una: el serial sale de la publicación anterior.
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  validar:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/validar.yml
+
+  empaquetar:
+    needs: validar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      cambios: ${{ steps.preparar.outputs.cambios }}
+      servido: ${{ steps.preparar.outputs.servido }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: preparar
+        env:
+          PRIMERA: ${{ inputs.primera || false }}
+        run: tools/ci/preparar.sh "$RUNNER_TEMP/sitio" "$PRIMERA"
+      - if: steps.preparar.outputs.cambios == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sin-firmar
+          path: ${{ runner.temp }}/sitio
+          if-no-files-found: error
+          retention-days: 30
+
+  firmar:
+    needs: empaquetar
+    if: needs.empaquetar.outputs.cambios == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Aquí están los secretos: exige la aprobación del dueño y la rama main.
+    environment: publicar
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sin-firmar
+          path: ${{ runner.temp }}/sitio
+      - env:
+          AURX_LLAVE: ${{ secrets.AURX_LLAVE }}
+          AURX_CLAVE: ${{ secrets.AURX_CLAVE }}
+        run: tools/ci/firmar.sh "$RUNNER_TEMP/sitio"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: firmado
+          path: ${{ runner.temp }}/sitio
+          if-no-files-found: error
+          retention-days: 30
+
+  guardar:
+    needs: firmar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: firmado
+          path: ${{ runner.temp }}/sitio
+      - run: tools/ci/guardar.sh "$RUNNER_TEMP/sitio"
+
+  desplegar:
+    needs: [empaquetar, guardar]
+    # Tras guardar, o a mano para volver a desplegar lo que ya estaba.
+    if: >-
+      !cancelled() && (needs.guardar.result == 'success' ||
+      (github.event_name == 'workflow_dispatch' && needs.empaquetar.result == 'success' &&
+      needs.empaquetar.outputs.cambios == 'false' && needs.empaquetar.outputs.servido == 'true'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          tools/ci/publicado.sh "$RUNNER_TEMP/sitio"
+          python3 tools/comprobar.py "$RUNNER_TEMP/sitio" --publica llaves/aurx-ports.pub
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/sitio
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
