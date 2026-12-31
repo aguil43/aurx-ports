@@ -7,14 +7,16 @@ Repositorio de paquetes («ports») de `aurx`, el gestor de paquetes de
 |---|---|
 | [`mksh-utils`](ports/mksh-utils) | `notas` y `extraer`, dos comandos para la shell local |
 | [`mini.nvim`](ports/mini.nvim) | Más de 40 módulos en Lua para Neovim |
+| [`git`](ports/git) | Git 2.98.0 con HTTPS, sin SSH; necesita Terxminator 1.6.0 |
 
 ```sh
-aurx install mini.nvim --index https://aguil43.github.io/aurx-ports/index.json
+aurx search
+aurx install mini.nvim
 ```
 
-Hace falta una versión de Terxminator que confíe en la llave de este repositorio
-([`llaves/aurx-ports.pub`](llaves/aurx-ports.pub)). En la 1.5.0 hay que copiarla a `~` y añadir
-`--key ~/aurx-ports.pub`.
+Es el repositorio predeterminado de Terxminator desde la 1.6.0. En la 1.5.0 hay que copiar la llave
+([`llaves/aurx-ports.pub`](llaves/aurx-ports.pub)) a `~` y añadir
+`--index https://aguil43.github.io/aurx-ports/index.json --key ~/aurx-ports.pub`.
 
 ## Qué puede ser un port
 
