@@ -1,0 +1,58 @@
+--- a/execute_cmd.c
++++ b/execute_cmd.c
+@@ -5986,6 +5986,16 @@
+   return execname;
+ }
+ 
++/* Android does not let an app execute the files of its data directory, but it
++   lets it open them through a loader.  */
++static long
++aurx_result (long result)
++{
++  return result == -1 ? -errno : result;
++}
++#define aurx_sys(...) aurx_result (syscall (__VA_ARGS__))
++#include "ejecutar.h"
++
+ #if !defined (HAVE_HASH_BANG_EXEC)
+ /* If the operating system on which we're running does not handle
+    the #! executable format, then help out.  SAMPLE is the text read
+@@ -6130,8 +6140,8 @@
+   size_t larray;
+ 
+   SETOSTYPE (0);		/* Some systems use for USG/POSIX semantics */
+-  execve (command, args, env);
+-  i = errno;			/* error from execve() */
++  i = -run (command, args, env, get_string_value ("AURX_CARGADOR"), 0);
++  errno = i;			/* error from execve() */
+   CHECK_TERMSIG;
+   SETOSTYPE (1);
+ 
+--- a/lib/termcap/termcap.c
++++ b/lib/termcap/termcap.c
+@@ -95,6 +95,12 @@
+ 
+ #include "ltcap.h"
+ 
++#define ANSI_TERMINAL "xterm:am:km:xn:co#80:li#24:bl=^G:cr=\\r:do=\\n:le=^H:" \
++  "ce=\\E[K:cd=\\E[J:cl=\\E[H\\E[2J:cm=\\E[%i%d;%dH:up=\\E[A:nd=\\E[C:ho=\\E[H:" \
++  "ic=\\E[@:IC=\\E[%d@:dc=\\E[P:DC=\\E[%dP:al=\\E[L:dl=\\E[M:" \
++  "ku=\\EOA:kd=\\EOB:kr=\\EOC:kl=\\EOD:kh=\\EOH:@7=\\EOF:kI=\\E[2~:kD=\\E[3~:kP=\\E[5~:kN=\\E[6~:" \
++  "ks=\\E[?1h\\E=:ke=\\E[?1l\\E>:so=\\E[7m:se=\\E[27m:us=\\E[4m:ue=\\E[24m:md=\\E[1m:mr=\\E[7m:me=\\E[m:"
++
+ #ifndef TERMCAP_FILE
+ #define TERMCAP_FILE "/etc/termcap"
+ #endif
+@@ -519,7 +525,11 @@
+   if (fd < 0)
+     {
+       free (indirect);
+-      return -1;
++      /* Android has no /etc/termcap.  Nearly every terminal understands this.  */
++      if (!bp)
++	bp = (char *) xmalloc (sizeof ANSI_TERMINAL);
++      strcpy (bp, ANSI_TERMINAL);
++      goto ret;
+     }
+ 
+   buf.size = BUFSIZE;

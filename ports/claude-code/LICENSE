@@ -1,0 +1,15 @@
+Este paquete no contiene Claude Code, que es de Anthropic, PBC (todos los derechos reservados): lo descarga de los
+servidores de Anthropic y de npm quien ejecuta «claude», y se rige por https://code.claude.com/docs/en/legal-and-compliance
+No es un paquete oficial de Anthropic, ni tiene relación con ella.
+
+Contiene programas compilados de:
+
+  musl     MIT                               licencias/musl.txt
+  curl     licencia curl                     licencias/curl.txt
+  mbedTLS  Apache-2.0 o GPL-2.0-or-later     licencias/mbedtls.txt  (aquí, bajo GPL-2.0-or-later)
+
+y un cargador y un script de aurx-ports, con la licencia de ese repositorio. No hay garantía de ningún tipo.
+
+Código fuente: el original de cada uno, los cambios a musl y el script que los compila están en
+https://github.com/aguil43/aurx-ports, carpeta ports/claude-code (construir.sh y tools/curl.sh indican las
+direcciones y sus SHA-256).

@@ -1,0 +1,12 @@
+Este paquete no contiene Antigravity CLI, que es de Google: lo descarga de los servidores de Google quien ejecuta
+«agy», y se rige por https://antigravity.google/terms
+No es un paquete oficial de Google, ni tiene relación con ella.
+
+Contiene programas compilados de:
+
+  curl     licencia curl                     licencias/curl.txt
+  mbedTLS  Apache-2.0 o GPL-2.0-or-later     licencias/mbedtls.txt  (aquí, bajo GPL-2.0-or-later)
+
+y un script de aurx-ports, con la licencia de ese repositorio. No hay garantía de ningún tipo.
+
+Código fuente: https://github.com/aguil43/aurx-ports, tools/curl.sh indica las direcciones originales y sus SHA-256.

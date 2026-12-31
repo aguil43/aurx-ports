@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "name": "claude-code",
+  "version": "0.1.0-beta",
+  "revision": 1,
+  "type": "native_overlay",
+  "summary": "BETA: descarga y abre Claude Code, el agente de Anthropic; necesita el port bash",
+  "license": "MIT AND curl AND GPL-2.0-or-later",
+  "homepage": "https://code.claude.com/docs",
+  "min_app": 8,
+  "files": [
+    { "from": "LICENSE", "to": ".local/share/claude-code/LICENSE" },
+    { "from": "lib/claude.sh", "to": ".local/share/claude-code/claude.sh" },
+    { "from": "src/", "to": ".local/share/claude-code/" }
+  ],
+  "commands": {
+    "claude": ".local/share/claude-code/claude.sh"
+  }
+}

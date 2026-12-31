@@ -131,7 +131,8 @@ def main():
         reglas.exigir(any(p.endswith(".sh") for p in pruebas) or not port.comandos,
                       f"{port.nombre} tiene comandos, pero no pruebas")
         archivos = port.archivos
-        if port.datos["type"] == reglas.NATIVO:
+        # Si los comandos son scripts, la prueba pone algo en lugar de los programas que abren.
+        if any(archivos[destino].startswith(b"\x7fELF") for destino in port.comandos.values()):
             compilado = os.path.join(RAIZ, "salida", f"{port.nombre}-pc", "src")
             if not os.path.isdir(compilado):
                 print(f"SALTA {port.nombre}: falta compilarlo para este equipo (construir.sh --pc)")

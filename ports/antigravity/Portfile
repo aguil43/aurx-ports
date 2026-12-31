@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "name": "antigravity",
+  "version": "0.1.0-beta",
+  "revision": 1,
+  "type": "native_overlay",
+  "summary": "BETA: descarga y abre Antigravity CLI (agy), el agente de Google; necesita el port bash",
+  "license": "MIT AND curl AND GPL-2.0-or-later",
+  "homepage": "https://antigravity.google/docs/cli/using",
+  "min_app": 8,
+  "files": [
+    { "from": "LICENSE", "to": ".local/share/antigravity/LICENSE" },
+    { "from": "lib/agy.sh", "to": ".local/share/antigravity/agy.sh" },
+    { "from": "src/", "to": ".local/share/antigravity/" }
+  ],
+  "commands": {
+    "agy": ".local/share/antigravity/agy.sh"
+  }
+}

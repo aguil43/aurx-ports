@@ -1,0 +1,280 @@
+--- a/src/env/__libc_start_main.c
++++ b/src/env/__libc_start_main.c
+@@ -4,6 +4,7 @@
+ #include <signal.h>
+ #include <unistd.h>
+ #include "syscall.h"
++#include "aurx.h"
+ #include "atomic.h"
+ #include "libc.h"
+ 
+@@ -89,6 +90,7 @@
+ static int libc_start_main_stage2(int (*main)(int,char **,char **), int argc, char **argv)
+ {
+ 	char **envp = argv+argc+1;
++	__aurx_init();
+ 	__libc_start_init();
+ 
+ 	/* Pass control to the application */
+--- a/src/fcntl/openat.c
++++ b/src/fcntl/openat.c
+@@ -1,6 +1,7 @@
+ #include <fcntl.h>
+ #include <stdarg.h>
+ #include "syscall.h"
++#include "aurx.h"
+ 
+ int openat(int fd, const char *filename, int flags, ...)
+ {
+@@ -13,5 +14,6 @@
+ 		va_end(ap);
+ 	}
+ 
+-	return syscall_cp(SYS_openat, fd, filename, flags|O_LARGEFILE, mode);
++	char other[PATH_MAX];
++	return syscall_cp(SYS_openat, fd, __aurx_path(filename, other), flags|O_LARGEFILE, mode);
+ }
+--- a/src/fcntl/open.c
++++ b/src/fcntl/open.c
+@@ -1,6 +1,7 @@
+ #include <fcntl.h>
+ #include <stdarg.h>
+ #include "syscall.h"
++#include "aurx.h"
+ 
+ int open(const char *filename, int flags, ...)
+ {
+@@ -13,7 +14,8 @@
+ 		va_end(ap);
+ 	}
+ 
+-	int fd = __sys_open_cp(filename, flags, mode);
++	char other[PATH_MAX];
++	int fd = __sys_open_cp(__aurx_path(filename, other), flags, mode);
+ 	if (fd>=0 && (flags & O_CLOEXEC))
+ 		__syscall(SYS_fcntl, fd, F_SETFD, FD_CLOEXEC);
+ 
+--- a/src/network/getifaddrs.c
++++ b/src/network/getifaddrs.c
+@@ -212,5 +212,10 @@
+ 	r = __rtnetlink_enumerate(AF_UNSPEC, AF_UNSPEC, netlink_msg_to_ifaddr, ctx);
+ 	if (r == 0) *ifap = ctx->first;
+ 	else freeifaddrs(ctx->first);
++	/* Android does not let apps list the interfaces.  */
++	if (r && errno == EACCES) {
++		*ifap = 0;
++		return 0;
++	}
+ 	return r;
+ }
+--- a/src/network/lookup_name.c
++++ b/src/network/lookup_name.c
+@@ -14,6 +14,7 @@
+ #include "lookup.h"
+ #include "stdio_impl.h"
+ #include "syscall.h"
++#include "aurx.h"
+ 
+ static int is_valid_hostname(const char *host)
+ {
+@@ -331,6 +332,7 @@
+ 	if (!cnt) cnt = name_from_numeric(buf, name, family);
+ 	if (!cnt && !(flags & AI_NUMERICHOST)) {
+ 		cnt = name_from_hosts(buf, canon, name, family);
++		if (!cnt) cnt = __aurx_lookup(buf, name, family);
+ 		if (!cnt) cnt = name_from_dns_search(buf, canon, name, family);
+ 	}
+ 	if (cnt<=0) return cnt ? cnt : EAI_NONAME;
+--- a/src/process/execve.c
++++ b/src/process/execve.c
+@@ -1,8 +1,9 @@
+ #include <unistd.h>
+ #include "syscall.h"
++#include "aurx.h"
+ 
+ int execve(const char *path, char *const argv[], char *const envp[])
+ {
+ 	/* do we need to use environ if envp is null? */
+-	return syscall(SYS_execve, path, argv, envp);
++	return __syscall_ret(__aurx_execve(path, argv, envp));
+ }
+--- a/src/process/posix_spawn.c
++++ b/src/process/posix_spawn.c
+@@ -172,7 +172,8 @@
+ 	char *const argv[restrict], char *const envp[restrict])
+ {
+ 	pid_t pid;
+-	char stack[1024+PATH_MAX];
++	/* execve may need to build another argument list */
++	char stack[256*1024];
+ 	int ec=0, cs;
+ 	struct args args;
+ 
+--- a/src/signal/block.c
++++ b/src/signal/block.c
+@@ -1,6 +1,7 @@
+ #include "pthread_impl.h"
+ #include "syscall.h"
+ #include <signal.h>
++#include "aurx.h"
+ 
+ static const unsigned long all_mask[] = {
+ #if ULONG_MAX == 0xffffffff && _NSIG > 65
+@@ -8,7 +9,7 @@
+ #elif ULONG_MAX == 0xffffffff || _NSIG > 65
+ 	-1UL, -1UL
+ #else
+-	-1UL
++	~AURX_SIGSYS
+ #endif
+ };
+ 
+@@ -21,7 +22,7 @@
+ #endif
+ #else
+ #if _NSIG == 65
+-	0xfffffffc7fffffff
++	0xfffffffc7fffffff & ~AURX_SIGSYS
+ #else
+ 	0xfffffffc7fffffff, -1UL
+ #endif
+--- a/src/signal/sigaction.c
++++ b/src/signal/sigaction.c
+@@ -6,6 +6,7 @@
+ #include "libc.h"
+ #include "lock.h"
+ #include "ksigaction.h"
++#include "aurx.h"
+ 
+ static int unmask_done;
+ static unsigned long handler_set[_NSIG/(8*sizeof(long))];
+@@ -50,6 +51,7 @@
+ 		ksa.restorer = (sa->sa_flags & SA_SIGINFO) ? __restore_rt : __restore;
+ #endif
+ 		memcpy(&ksa.mask, &sa->sa_mask, _NSIG/8);
++		ksa.mask[0] &= ~AURX_SIGSYS;
+ 	}
+ 	int r = __syscall(SYS_rt_sigaction, sig, sa?&ksa:0, old?&ksa_old:0, _NSIG/8);
+ 	if (old && !r) {
+@@ -69,6 +71,11 @@
+ 		return -1;
+ 	}
+ 
++	if (sig == SIGSYS) {
++		if (old) memset(old, 0, sizeof *old);
++		return 0;
++	}
++
+ 	/* Doing anything with the disposition of SIGABRT requires a lock,
+ 	 * so that it cannot be changed while abort is terminating the
+ 	 * process and so any change made by abort can't be observed. */
+--- a/src/stdio/fopen.c
++++ b/src/stdio/fopen.c
+@@ -1,4 +1,5 @@
+ #include "stdio_impl.h"
++#include "aurx.h"
+ #include <fcntl.h>
+ #include <string.h>
+ #include <errno.h>
+@@ -8,6 +9,7 @@
+ 	FILE *f;
+ 	int fd;
+ 	int flags;
++	char other[PATH_MAX];
+ 
+ 	/* Check for valid initial mode character */
+ 	if (!strchr("rwa", *mode)) {
+@@ -18,7 +20,7 @@
+ 	/* Compute the flags to pass to open() */
+ 	flags = __fmodeflags(mode);
+ 
+-	fd = sys_open(filename, flags, 0666);
++	fd = sys_open(__aurx_path(filename, other), flags, 0666);
+ 	if (fd < 0) return 0;
+ 	if (flags & O_CLOEXEC)
+ 		__syscall(SYS_fcntl, fd, F_SETFD, FD_CLOEXEC);
+--- a/src/stdio/__fopen_rb_ca.c
++++ b/src/stdio/__fopen_rb_ca.c
+@@ -1,12 +1,14 @@
+ #include "stdio_impl.h"
++#include "aurx.h"
+ #include <fcntl.h>
+ #include <string.h>
+ 
+ FILE *__fopen_rb_ca(const char *filename, FILE *f, unsigned char *buf, size_t len)
+ {
++	char other[PATH_MAX];
+ 	memset(f, 0, sizeof *f);
+ 
+-	f->fd = sys_open(filename, O_RDONLY|O_CLOEXEC);
++	f->fd = sys_open(__aurx_path(filename, other), O_RDONLY|O_CLOEXEC);
+ 	if (f->fd < 0) return 0;
+ 	__syscall(SYS_fcntl, f->fd, F_SETFD, FD_CLOEXEC);
+ 
+--- a/src/thread/pthread_sigmask.c
++++ b/src/thread/pthread_sigmask.c
+@@ -1,12 +1,19 @@
+ #include <signal.h>
+ #include <errno.h>
++#include <string.h>
+ #include "syscall.h"
++#include "aurx.h"
+ 
+ int pthread_sigmask(int how, const sigset_t *restrict set, sigset_t *restrict old)
+ {
+ 	int ret;
+ 	if (set && (unsigned)how - SIG_BLOCK > 2U) return EINVAL;
+-	ret = -__syscall(SYS_rt_sigprocmask, how, set, old, _NSIG/8);
++	unsigned long mask[_NSIG/8/sizeof(long)];
++	if (set) {
++		memcpy(mask, set, sizeof mask);
++		if (how != SIG_UNBLOCK) mask[0] &= ~AURX_SIGSYS;
++	}
++	ret = -__syscall(SYS_rt_sigprocmask, how, set ? mask : 0, old, _NSIG/8);
+ 	if (!ret && old) {
+ 		if (sizeof old->__bits[0] == 8) {
+ 			old->__bits[0] &= ~0x380000000ULL;
+--- a/src/unistd/readlinkat.c
++++ b/src/unistd/readlinkat.c
+@@ -1,5 +1,6 @@
+ #include <unistd.h>
+ #include "syscall.h"
++#include "aurx.h"
+ 
+ ssize_t readlinkat(int fd, const char *restrict path, char *restrict buf, size_t bufsize)
+ {
+@@ -8,7 +9,8 @@
+ 		buf = dummy;
+ 		bufsize = 1;
+ 	}
+-	int r = __syscall(SYS_readlinkat, fd, path, buf, bufsize);
++	int r = __aurx_readlink(path, buf, bufsize);
++	if (r < 0) r = __syscall(SYS_readlinkat, fd, path, buf, bufsize);
+ 	if (buf == dummy && r > 0) r = 0;
+ 	return __syscall_ret(r);
+ }
+--- a/src/unistd/readlink.c
++++ b/src/unistd/readlink.c
+@@ -1,6 +1,7 @@
+ #include <unistd.h>
+ #include <fcntl.h>
+ #include "syscall.h"
++#include "aurx.h"
+ 
+ ssize_t readlink(const char *restrict path, char *restrict buf, size_t bufsize)
+ {
+@@ -9,10 +10,12 @@
+ 		buf = dummy;
+ 		bufsize = 1;
+ 	}
++	int r = __aurx_readlink(path, buf, bufsize);
++	if (r < 0)
+ #ifdef SYS_readlink
+-	int r = __syscall(SYS_readlink, path, buf, bufsize);
++	r = __syscall(SYS_readlink, path, buf, bufsize);
+ #else
+-	int r = __syscall(SYS_readlinkat, AT_FDCWD, path, buf, bufsize);
++	r = __syscall(SYS_readlinkat, AT_FDCWD, path, buf, bufsize);
+ #endif
+ 	if (buf == dummy && r > 0) r = 0;
+ 	return __syscall_ret(r);
