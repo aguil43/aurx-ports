@@ -7,6 +7,7 @@ Repositorio de paquetes («ports») de `aurx`, el gestor de paquetes de
 |---|---|
 | [`mksh-utils`](ports/mksh-utils) | `notas` y `extraer`, dos comandos para la shell local |
 | [`mini.nvim`](ports/mini.nvim) | Más de 40 módulos en Lua para Neovim |
+| [`juez.nvim`](ports/juez.nvim) | **Beta.** Juez de programación competitiva para Neovim: prueba tu solución con sus casos |
 | [`git`](ports/git) | Git 2.98.0 con HTTPS, sin SSH; necesita Terxminator 1.6.0 |
 | [`openssh`](ports/openssh) | **Beta.** `ssh` y `ssh-keygen` (OpenSSH 10.7p2), con túneles; necesita Terxminator 1.6.0 |
 | [`python`](ports/python) | Python 3.14 con pip, entornos virtuales y pdb; necesita Terxminator 1.6.0 |

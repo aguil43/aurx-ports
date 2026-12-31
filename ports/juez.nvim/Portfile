@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "name": "juez.nvim",
+  "version": "0.1.0-beta",
+  "revision": 1,
+  "type": "home_overlay",
+  "summary": "BETA: juez de programación competitiva para Neovim; prueba tu solución con sus casos",
+  "license": "MIT",
+  "homepage": "https://github.com/aguil43/juez.nvim",
+  "min_app": 7,
+  "files": [
+    { "from": "LICENSE", "to": ".local/share/nvim/site/pack/juez.nvim/start/juez.nvim/LICENSE" },
+    { "from": "src/doc/", "to": ".local/share/nvim/site/pack/juez.nvim/start/juez.nvim/doc/" },
+    { "from": "src/lua/", "to": ".local/share/nvim/site/pack/juez.nvim/start/juez.nvim/lua/" },
+    { "from": "src/plugin/", "to": ".local/share/nvim/site/pack/juez.nvim/start/juez.nvim/plugin/" }
+  ]
+}
