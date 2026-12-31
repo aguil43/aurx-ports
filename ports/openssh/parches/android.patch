@@ -1,0 +1,138 @@
+--- a/includes.h
++++ b/includes.h
+@@ -181,4 +181,33 @@
+ 
+ #include "entropy.h"
+ 
++/*
++ * Android no da a una app su carpeta personal en passwd: la buena es $HOME.
++ * Si es una ruta absoluta, sustituye a la del usuario que ejecuta el
++ * programa. Todo el código pasa por aquí: configuración, llaves, «~», «%d»
++ * y known_hosts. Las comprobaciones de dueño y permisos no cambian.
++ */
++#include <limits.h>
++#include <pwd.h>
++#include <stdlib.h>
++#include <string.h>
++#include <unistd.h>
++
++static inline struct passwd *
++getpwuid_home(uid_t uid)
++{
++	static char dir[PATH_MAX];
++	struct passwd *pw = getpwuid(uid);
++	const char *home = getenv("HOME");
++	size_t len;
++
++	if (pw != NULL && uid == getuid() && home != NULL && *home == '/' &&
++	    (len = strlen(home)) < sizeof(dir)) {
++		memcpy(dir, home, len + 1);
++		pw->pw_dir = dir;
++	}
++	return pw;
++}
++#define getpwuid(uid) getpwuid_home(uid)
++
+ #endif /* INCLUDES_H */
+--- a/hostfile.c
++++ b/hostfile.c
+@@ -741,7 +741,10 @@
+ 			r = SSH_ERR_SYSTEM_ERROR;
+ 			goto fail;
+ 		}
+-		if (link(filename, back) == -1) {
++		/* Android no deja a las apps crear enlaces duros. */
++		if (link(filename, back) == -1 &&
++		    ((errno != EACCES && errno != EPERM) ||
++		    rename(filename, back) == -1)) {
+ 			oerrno = errno;
+ 			error_f("link %.100s to %.100s: %s", filename,
+ 			    back, strerror(errno));
+--- a/ssh-keygen.c
++++ b/ssh-keygen.c
+@@ -1428,7 +1428,10 @@
+ 		/* Backup existing file */
+ 		if (unlink(old) == -1 && errno != ENOENT)
+ 			fatal("unlink %.100s: %s", old, strerror(errno));
+-		if (link(file, old) == -1)
++		/* Android no deja a las apps crear enlaces duros. */
++		if (link(file, old) == -1 &&
++		    ((errno != EACCES && errno != EPERM) ||
++		    rename(file, old) == -1))
+ 			fatal("link %.100s to %.100s: %s", identity_file, old,
+ 			    strerror(errno));
+ 		/* Move new one into place */
+--- a/openbsd-compat/explicit_bzero.c
++++ b/openbsd-compat/explicit_bzero.c
+@@ -39,7 +39,13 @@
+  * Indirect bzero through a volatile pointer to hopefully avoid
+  * dead-store optimisation eliminating the call.
+  */
+-static void (* volatile ssh_bzero)(void *, size_t) = bzero;
++/* En bionic bzero es una macro: no se puede tomar su dirección. */
++static void
++borrar(void *p, size_t n)
++{
++	memset(p, 0, n);
++}
++static void (* volatile ssh_bzero)(void *, size_t) = borrar;
+ 
+ void
+ explicit_bzero(void *p, size_t n)
+--- a/openbsd-compat/getrrsetbyname.c
++++ b/openbsd-compat/getrrsetbyname.c
+@@ -48,6 +48,26 @@
+ #include "includes.h"
+ 
+ #if !defined (HAVE_GETRRSETBYNAME) && !defined (HAVE_LDNS)
++#ifdef __ANDROID__
++/*
++ * bionic no publica el estado del resolvedor: aquí no se consultan registros
++ * SSHFP. VerifyHostKeyDNS falla siempre y la llave se comprueba, como sin él,
++ * con known_hosts.
++ */
++#include "getrrsetbyname.h"
++
++int
++getrrsetbyname(const char *hostname, unsigned int rdclass,
++    unsigned int rdtype, unsigned int flags, struct rrsetinfo **res)
++{
++	return ERRSET_FAIL;
++}
++
++void
++freerrset(struct rrsetinfo *rrset)
++{
++}
++#else /* __ANDROID__ */
+ 
+ #include <stdlib.h>
+ #include <string.h>
+@@ -646,4 +666,5 @@
+ 	return (n);
+ }
+ 
++#endif /* __ANDROID__ */
+ #endif /*  !defined (HAVE_GETRRSETBYNAME) && !defined (HAVE_LDNS) */
+--- a/misc.c
++++ b/misc.c
+@@ -3043,6 +3043,11 @@
+ 		}
+ 		closefrom(STDERR_FILENO + 1);
+ 
++		/*
++		 * En Android el filtro seccomp de las apps mata a quien llama a
++		 * setresuid, y aquí no hay otro usuario al que cambiar.
++		 */
++#ifndef __ANDROID__
+ 		if (geteuid() == 0 &&
+ 		    initgroups(pw->pw_name, pw->pw_gid) == -1) {
+ 			error("%s: initgroups(%s, %u): %s", tag,
+@@ -3059,6 +3064,7 @@
+ 			    strerror(errno));
+ 			_exit(1);
+ 		}
++#endif
+ 		/* stdin is pointed to /dev/null at this point */
+ 		if ((flags & SSH_SUBPROCESS_STDERR_DISCARD) != 0 &&
+ 		    dup2(STDIN_FILENO, STDERR_FILENO) == -1) {

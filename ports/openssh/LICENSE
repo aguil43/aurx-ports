@@ -1,0 +1,13 @@
+Este paquete contiene programas compilados de:
+
+  OpenSSH  licencias BSD y más libres        licencias/openssh.txt
+  OpenSSL  Apache-2.0 (solo libcrypto)       licencias/openssl.txt
+  zlib     licencia zlib                     licencias/zlib.txt
+
+OpenSSH incluye código de libcrux (ML-KEM y ML-DSA), MIT o Apache-2.0; aquí, bajo Apache-2.0 (el texto está en
+licencias/openssl.txt). Copyright 2026 CE Labs y 2026 Cryspen Sarl.
+
+No hay garantía de ningún tipo.
+
+Código fuente: el original de cada uno, el parche aplicado a OpenSSH y el script que los compila están en
+https://github.com/aguil43/aurx-ports, carpeta ports/openssh (construir.sh indica las direcciones y sus SHA-256).

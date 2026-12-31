@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "name": "openssh",
+  "version": "10.7p2-beta",
+  "revision": 1,
+  "type": "native_overlay",
+  "summary": "BETA: cliente SSH (ssh y ssh-keygen), con túneles; sin scp, sftp ni agente",
+  "license": "SSH-OpenSSH AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND Apache-2.0 AND Zlib",
+  "homepage": "https://www.openssh.com",
+  "min_app": 8,
+  "files": [
+    { "from": "LICENSE", "to": ".local/share/openssh/LICENSE" },
+    { "from": "src/", "to": ".local/share/openssh/" }
+  ],
+  "commands": {
+    "ssh": ".local/share/openssh/bin/ssh",
+    "ssh-keygen": ".local/share/openssh/bin/ssh-keygen"
+  }
+}
