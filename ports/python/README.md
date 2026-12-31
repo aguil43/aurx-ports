@@ -1,4 +1,4 @@
-# python (beta)
+# python
 
 Python 3.14 para Android arm64, con `pip`, entornos virtuales y `pdb`. Es la compilación de
 [python.org](https://www.python.org/downloads/android/), a la que `construir.sh` añade lo que le falta para usarse en

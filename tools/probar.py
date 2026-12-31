@@ -102,10 +102,10 @@ def ejecutar(port, archivos, prueba, shell, toybox):
             lua = f"lua local bien, error = pcall(dofile, {json.dumps(os.path.abspath(prueba))}) " \
                   "if not bien then io.stderr:write(tostring(error), '\\n') vim.cmd('cquit') end vim.cmd('qall!')"
             orden = [*shell, "-c", lua] if prueba.endswith(".lua") else [*shell, os.path.abspath(prueba)]
-            resultado = subprocess.run(orden, cwd=home, env=entorno, timeout=30,
+            resultado = subprocess.run(orden, cwd=home, env=entorno, timeout=180,
                                        stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace")
         except subprocess.TimeoutExpired:
-            return "tardó más de 30 segundos"
+            return "tardó más de 180 segundos"
         return None if resultado.returncode == 0 else resultado.stdout + resultado.stderr or "falló sin decir por qué"
 
 

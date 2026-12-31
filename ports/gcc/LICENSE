@@ -1,0 +1,10 @@
+Este paquete contiene programas y bibliotecas compilados de:
+
+  GCC       GPL-3.0-or-later                                   licencias/COPYING3
+            libgcc y libstdc++, con la excepción para lo que se compila con ellas: licencias/COPYING.RUNTIME
+  binutils  GPL-3.0-or-later                                   licencias/COPYING3
+  GMP, MPFR, MPC (dentro de cc1 y cc1plus)  LGPL-3.0-or-later  licencias/COPYING3.LIB
+  Cabeceras y bibliotecas de Android (NDK)  BSD y Apache-2.0   licencias/bionic.txt
+
+El código es el de https://ftp.gnu.org/gnu, con las versiones y sumas de construir.sh y el cambio de parches/gcc.patch,
+en https://github.com/aguil43/aurx-ports/tree/main/ports/gcc.

@@ -9,7 +9,8 @@ Repositorio de paquetes («ports») de `aurx`, el gestor de paquetes de
 | [`mini.nvim`](ports/mini.nvim) | Más de 40 módulos en Lua para Neovim |
 | [`git`](ports/git) | Git 2.98.0 con HTTPS, sin SSH; necesita Terxminator 1.6.0 |
 | [`openssh`](ports/openssh) | **Beta.** `ssh` y `ssh-keygen` (OpenSSH 10.7p2), con túneles; necesita Terxminator 1.6.0 |
-| [`python`](ports/python) | **Beta.** Python 3.14 con pip, entornos virtuales y pdb; necesita Terxminator 1.6.0 |
+| [`python`](ports/python) | Python 3.14 con pip, entornos virtuales y pdb; necesita Terxminator 1.6.0 |
+| [`gcc`](ports/gcc) | **Beta.** GCC 15.3: C y C++ con `bits/stdc++.h`, y `correr` para probar soluciones; necesita Terxminator 1.6.0 |
 
 ```sh
 aurx search
@@ -28,6 +29,7 @@ Es el repositorio predeterminado de Terxminator desde la 1.6.0. En la 1.5.0 hay 
 - `native_overlay`: además, programas para arm64 (PIE, API 28), con `min_app` 8 (Terxminator 1.6.0) o más. Se
   abren con el cargador de Android, porque no se pueden ejecutar directamente: un programa que lance a otros del
   paquete necesita un parche. El ejemplo es [`ports/git`](ports/git), con su fuente, parche y script de compilación.
+  Los archivos objeto (`.o`) no se admiten sueltos; dentro de una biblioteca `.a`, sí.
 
 ```
 ports/<nombre>/

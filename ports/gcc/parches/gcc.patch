@@ -1,0 +1,224 @@
+--- a/gcc/collect2.cc
++++ b/gcc/collect2.cc
+@@ -33,6 +33,12 @@
+ #include "simple-object.h"
+ #include "lto-section-names.h"
+ 
++#if defined __ANDROID__ || defined AURX_PC
++/* aurx installs programs without the executable bit; pex-unix.c opens them
++   through the dynamic linker.  */
++#define access(NAME, MODE) access (NAME, (MODE) == X_OK ? R_OK : (MODE))
++#endif
++
+ /* TARGET_64BIT may be defined to use driver specific functionality. */
+ #undef TARGET_64BIT
+ #define TARGET_64BIT TARGET_64BIT_DEFAULT
+--- a/gcc/config/aarch64/aarch64-android.h
++++ b/gcc/config/aarch64/aarch64-android.h
+@@ -0,0 +1,40 @@
++/* AArch64 Android (bionic), API level 28.  After aarch64-linux.h.  */
++
++#undef GNU_USER_DYNAMIC_LINKER
++#define GNU_USER_DYNAMIC_LINKER "/system/bin/linker64"
++
++#undef TARGET_OS_CPP_BUILTINS
++#define TARGET_OS_CPP_BUILTINS()				\
++  do								\
++    {								\
++	GNU_USER_TARGET_OS_CPP_BUILTINS();			\
++	builtin_define ("__ANDROID__");				\
++	builtin_define ("__ANDROID_API__=28");			\
++	builtin_define ("__ANDROID_MIN_SDK_VERSION__=28");	\
++    }								\
++  while (0)
++
++/* The crt files come from the NDK; there is no crti.o or crtn.o.  Each one is
++   inside an archive because aurx only installs complete programs.  */
++#define ANDROID_CRT(NAME) \
++  "--whole-archive " NAME ".a%s --no-whole-archive"
++
++#undef STARTFILE_SPEC
++#define STARTFILE_SPEC \
++  "%{shared:" ANDROID_CRT ("crtbegin_so") \
++  ";static:" ANDROID_CRT ("crtbegin_static") \
++  ";:" ANDROID_CRT ("crtbegin_dynamic") "}"
++
++#undef ENDFILE_SPEC
++#define ENDFILE_SPEC \
++  "%{Ofast|ffast-math|funsafe-math-optimizations:%{!shared:" \
++  ANDROID_CRT ("crtfastmath") "}} " \
++  "%{shared:" ANDROID_CRT ("crtend_so") ";:" ANDROID_CRT ("crtend_android") "}"
++
++#undef LINK_SPEC
++#define LINK_SPEC LINUX_TARGET_LINK_SPEC AARCH64_ERRATA_LINK_SPEC \
++  " -z max-page-size=16384 --hash-style=gnu %{!shared:%{!static:%{!r:-pie}}}"
++
++/* Threads are part of libc.  */
++#undef LIB_SPEC
++#define LIB_SPEC "%{!static:-ldl} -lc"
+--- a/gcc/config.gcc
++++ b/gcc/config.gcc
+@@ -1242,6 +1242,9 @@
+ 	tmake_file="${tmake_file} aarch64/t-aarch64 aarch64/t-aarch64-linux"
+ 	tm_defines="${tm_defines}  TARGET_DEFAULT_ASYNC_UNWIND_TABLES=1"
+ 	case $target in
++	*-android*)
++		tm_file="${tm_file} aarch64/aarch64-android.h"
++		;;
+ 	aarch64_be-*)
+ 		tm_defines="${tm_defines} TARGET_BIG_ENDIAN_DEFAULT=1"
+ 		;;
+--- a/gcc/file-find.cc
++++ b/gcc/file-find.cc
+@@ -22,6 +22,12 @@
+ #include "filenames.h"
+ #include "file-find.h"
+ 
++#if defined __ANDROID__ || defined AURX_PC
++/* aurx installs programs without the executable bit; pex-unix.c opens them
++   through the dynamic linker.  */
++#define access(NAME, MODE) access (NAME, (MODE) == X_OK ? R_OK : (MODE))
++#endif
++
+ static bool debug = false;
+ 
+ void
+--- a/gcc/gcc.cc
++++ b/gcc/gcc.cc
+@@ -54,6 +54,12 @@
+ #include "gcc-urlifier.h"
+ #include "opts-diagnostic.h"
+ 
++#if defined __ANDROID__ || defined AURX_PC
++/* aurx installs programs without the executable bit; pex-unix.c opens them
++   through the dynamic linker.  */
++#define access(NAME, MODE) access (NAME, (MODE) == X_OK ? R_OK : (MODE))
++#endif
++
+ #ifndef MATH_LIBRARY
+ #define MATH_LIBRARY "m"
+ #endif
+--- a/libiberty/pex-unix.c
++++ b/libiberty/pex-unix.c
+@@ -62,6 +62,12 @@
+ #include <spawn.h>
+ #endif
+ 
++#ifdef __ANDROID__
++#define ELF_LINKER "/system/bin/linker64"
++#elif defined AURX_PC /* to test the same on the build machine */
++#define ELF_LINKER "/lib64/ld-linux-x86-64.so.2"
++#endif
++
+ #ifdef vfork /* Autoconf may define this to fork for us. */
+ # define VFORK_STRING "fork"
+ #else
+@@ -562,7 +568,7 @@
+   return (pid_t) -1;
+ }
+ 
+-#elif defined(HAVE_POSIX_SPAWN) && defined(HAVE_POSIX_SPAWNP)
++#elif defined(HAVE_POSIX_SPAWN) && defined(HAVE_POSIX_SPAWNP) && !defined(ELF_LINKER)
+ /* Implementation of pex->exec_child using posix_spawn.            */
+ 
+ static pid_t
+@@ -732,6 +738,37 @@
+ #else
+ /* Implementation of pex->exec_child using standard vfork + exec.  */
+ 
++#ifdef ELF_LINKER
++/* Android does not let an app execute files from its data directory, where
++   the compiler is installed, but it does let it open them through the dynamic
++   linker.  Return the arguments for that, or NULL.  */
++static char **
++linker_argv (const char *executable, char * const * argv)
++{
++  char head[4];
++  char **result;
++  int count = 0, found;
++  int fd = strchr (executable, '/') ? open (executable, O_RDONLY) : -1;
++  if (fd < 0)
++    return NULL;
++  found = read (fd, head, sizeof head) == (ssize_t) sizeof head
++	  && memcmp (head, "\177ELF", sizeof head) == 0;
++  close (fd);
++  if (!found)
++    return NULL;
++  while (argv[count] != NULL)
++    count++;
++  result = XNEWVEC (char *, count + 2);
++  result[0] = (char *) ELF_LINKER;
++  result[1] = (char *) executable;
++  if (count > 0)
++    memcpy (result + 2, argv + 1, count * sizeof (char *));
++  else
++    result[2] = NULL;
++  return result;
++}
++#endif
++
+ static pid_t
+ pex_unix_exec_child (struct pex_obj *obj, int flags, const char *executable,
+ 		     char * const * argv, char * const * env,
+@@ -739,6 +776,9 @@
+ 		     int toclose, const char **errmsg, int *err)
+ {
+   pid_t pid = -1;
++#ifdef ELF_LINKER
++  char **through_linker = linker_argv (executable, argv);
++#endif
+   /* Tuple to communicate error from child to parent.  We can safely
+      transfer string literal pointers as both run with identical
+      address mappings.  */
+@@ -852,6 +892,10 @@
+ 		 the parent's copy of environ "too" (in reality there's
+ 		 only one copy).  This is ok as we restore it below.  */
+ 	      environ = (char**) env;
++#ifdef ELF_LINKER
++	    if (through_linker != NULL)
++	      execv (ELF_LINKER, through_linker);
++#endif
+ 	    if ((flags & PEX_SEARCH) != 0)
+ 	      {
+ 		execvp (executable, to_ptr32 (argv));
+@@ -900,6 +944,9 @@
+ 	   either case we needn't worry about clobbering the child's
+ 	   copy of environ.  */
+ 	environ = save_environ;
++#ifdef ELF_LINKER
++	free (through_linker);
++#endif
+ 
+ 	struct fn_err failed;
+ 	failed.fn = NULL;
+--- a/libstdc++-v3/config/os/bionic/ctype_base.h
++++ b/libstdc++-v3/config/os/bionic/ctype_base.h
+@@ -41,17 +41,17 @@
+     // NB: Offsets into ctype<char>::_M_table force a particular size
+     // on the mask type. Because of this, we don't use an enum.
+     typedef char 		mask;
+-    static const mask upper    	= _U;
+-    static const mask lower 	= _L;
+-    static const mask alpha 	= _U | _L;
+-    static const mask digit 	= _N;
+-    static const mask xdigit 	= _X | _N;
+-    static const mask space 	= _S;
+-    static const mask print 	= _P | _U | _L | _N | _B;
+-    static const mask graph 	= _P | _U | _L | _N;
+-    static const mask cntrl 	= _C;
+-    static const mask punct 	= _P;
+-    static const mask alnum 	= _U | _L | _N;
++    static const mask upper    	= _CTYPE_U;
++    static const mask lower 	= _CTYPE_L;
++    static const mask alpha 	= _CTYPE_U | _CTYPE_L;
++    static const mask digit 	= _CTYPE_N;
++    static const mask xdigit 	= _CTYPE_X | _CTYPE_N;
++    static const mask space 	= _CTYPE_S;
++    static const mask print 	= _CTYPE_P | _CTYPE_U | _CTYPE_L | _CTYPE_N | _CTYPE_B;
++    static const mask graph 	= _CTYPE_P | _CTYPE_U | _CTYPE_L | _CTYPE_N;
++    static const mask cntrl 	= _CTYPE_C;
++    static const mask punct 	= _CTYPE_P;
++    static const mask alnum 	= _CTYPE_U | _CTYPE_L | _CTYPE_N;
+ #if __cplusplus >= 201103L
+     static const mask blank 	= space;
+ #endif

@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "name": "gcc",
+  "version": "15.3.0-beta",
+  "revision": 1,
+  "type": "native_overlay",
+  "summary": "BETA: compilador de C y C++, con bits/stdc++.h y «correr» para probar soluciones",
+  "license": "GPL-3.0-or-later AND GPL-3.0-or-later WITH GCC-exception-3.1 AND LGPL-3.0-or-later AND BSD-3-Clause",
+  "homepage": "https://gcc.gnu.org",
+  "min_app": 8,
+  "files": [
+    { "from": "LICENSE", "to": ".local/share/gcc/LICENSE" },
+    { "from": "lib/correr.sh", "to": ".local/share/gcc/correr.sh" },
+    { "from": "src/", "to": ".local/share/gcc/" }
+  ],
+  "commands": {
+    "ar": ".local/share/gcc/aarch64-linux-android/bin/ar",
+    "as": ".local/share/gcc/aarch64-linux-android/bin/as",
+    "c++": ".local/share/gcc/bin/g++",
+    "cc": ".local/share/gcc/bin/gcc",
+    "correr": ".local/share/gcc/correr.sh",
+    "g++": ".local/share/gcc/bin/g++",
+    "gcc": ".local/share/gcc/bin/gcc",
+    "ld": ".local/share/gcc/aarch64-linux-android/bin/ld"
+  }
+}
